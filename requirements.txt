@@ -1,0 +1,15 @@
+langchain>=0.3
+langchain-openai>=0.2
+langchain-community>=0.3
+langchain-text-splitters>=0.3
+langchain-chroma>=0.1
+chromadb>=0.5
+pypdf>=4.0
+fastapi>=0.110
+uvicorn>=0.29
+pydantic-settings>=2.0
+python-dotenv>=1.0
+
+# --- optional: only for the free providers ---
+langchain-ollama>=0.2          # PROVIDER=ollama (fully local, free)
+langchain-google-genai>=2.0    # PROVIDER=gemini (free API key)

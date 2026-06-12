@@ -1,0 +1,38 @@
+flowchart TB
+  subgraph CLIENTS [" "]
+    UI["Web chat UI"]
+    CLI["CLI"]
+  end
+
+  UI --> API["FastAPI service"]
+  API --> RAG["rag.answer()"]
+  CLI --> RAG
+
+  subgraph INGEST ["Ingestion  ·  run once per corpus"]
+    DOCS[("data/ — pdf · txt · md")] --> LOAD["Loaders"]
+    LOAD --> SPLIT["Chunk + overlap<br/>1000 / 200"]
+    SPLIT --> E1["Embeddings"]
+    E1 --> CH[("Chroma<br/>vector store")]
+  end
+
+  subgraph QUERY ["Query  ·  per question"]
+    RAG --> E2["Embed question"]
+    E2 --> RET["Top-k search<br/>k = 4"]
+    CH --> RET
+    RET --> CTX["Grounded prompt<br/>+ retrieved context"]
+    CTX --> LLM["LLM · temperature 0"]
+    LLM --> ANS["Answer + source citations"]
+  end
+
+  subgraph PROV ["models.py — provider switch"]
+    OAI["OpenAI"]
+    AZ["Azure OpenAI"]
+  end
+  PROV -.-> E1
+  PROV -.-> E2
+  PROV -.-> LLM
+
+  classDef store fill:#2F5D62,stroke:#1A1A2E,color:#fff;
+  classDef accent fill:#EAE8E1,stroke:#2F5D62,color:#1A1A2E;
+  class CH,DOCS store;
+  class ANS accent;
